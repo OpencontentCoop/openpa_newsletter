@@ -12,6 +12,7 @@ $eZTemplateOperatorArray[] = array(
         'sendy_default_list_id',
         'sendy_lists',
         'sendy_use_gdpr',
+        'sendy_recaptcha_public_key',
         'can_create_sendy_campaign',
     )
 );

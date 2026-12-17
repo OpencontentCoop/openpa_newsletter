@@ -8,6 +8,8 @@ class OpenPANewsletterServerFunctions extends ezjscServerFunctions
 
     const STATUS_ERROR = 'danger';
 
+    const ERROR_RECAPTCHA = 1;
+
     public static function subscribe()
     {
         $http = eZHTTPTool::instance();
@@ -18,12 +20,18 @@ class OpenPANewsletterServerFunctions extends ezjscServerFunctions
         $listErrorText = ezpI18n::tr('openpa_newsletter', 'Error processing the request for subscription to the list');
         $alreadySubscribedText = ezpI18n::tr('openpa_newsletter', 'The address is already registered on the list');
         $missingListText = ezpI18n::tr('openpa_newsletter', 'At least one list must be selected');
+        $recaptchaErrorText = ezpI18n::tr('openpa_newsletter', 'Anti-spam verification failed: please try again.');
 
         try {
             $sendy = OpenPASendy::instance();
             if ($sendy->isEnabled()) {
                 if ($http->hasPostVariable('hp') && $http->postVariable('hp') != '') {
                     throw new Exception("Spam detected");
+                }
+
+                $recaptcha = new OpenPARecaptcha();
+                if ($recaptcha->getPublicKey() !== 'no-public' && !$recaptcha->validate()) {
+                    throw new Exception($recaptchaErrorText, self::ERROR_RECAPTCHA);
                 }
 
                 $name = $http->hasPostVariable('name') ? $http->postVariable('name') : false;
@@ -120,7 +128,7 @@ class OpenPANewsletterServerFunctions extends ezjscServerFunctions
         } catch (Exception $e) {
             $responseCode = self::STATUS_ERROR;
             $responseMessages = [$e->getMessage()];
-            $responseText = $errorText;
+            $responseText = $e->getCode() === self::ERROR_RECAPTCHA ? $e->getMessage() : $errorText;
             eZDebug::writeError($e->getMessage(), __METHOD__);
         }
 

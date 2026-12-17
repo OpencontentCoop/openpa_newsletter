@@ -47,6 +47,13 @@
     {/if}
     <div style="display:none;"><label for="hp">HP</label><input type="text" name="hp" id="hp"/></div>
 
+    {if sendy_recaptcha_public_key()}
+    <div class="my-3">
+        <div class="g-recaptcha" data-sitekey="{sendy_recaptcha_public_key()}"></div>
+        <script type="text/javascript" src="https://www.recaptcha.net/recaptcha/api.js?hl={fetch( 'content', 'locale' ).country_code|downcase}"></script>
+    </div>
+    {/if}
+
     <button class="btn btn-secondary btn-icon pull-right" type="submit">
         <svg class="icon icon-white">
             {display_icon('it-mail', 'svg', 'icon icon-white')}

@@ -16,6 +16,7 @@ class OpenPANewsletterOperator
             'sendy_default_list_id',
             'sendy_lists',
             'sendy_use_gdpr',
+            'sendy_recaptcha_public_key',
             'can_create_sendy_campaign',
         ];
         self::$allowedClasses = OpenPAINI::variable(
@@ -81,6 +82,11 @@ class OpenPANewsletterOperator
 
                 case 'sendy_use_gdpr':
                     $operatorValue = OpenPASendy::instance()->useGdpr();
+                    break;
+
+                case 'sendy_recaptcha_public_key':
+                    $publicKey = (new OpenPARecaptcha())->getPublicKey();
+                    $operatorValue = $publicKey !== 'no-public' ? $publicKey : false;
                     break;
 
                 case 'sendy_brand_id':
